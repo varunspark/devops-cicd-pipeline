@@ -28,9 +28,12 @@ A pull request using an old base image was blocked by Trivy before it could be m
 ![Trivy blocking a vulnerable image](docs/trivy-failed.png)
 
 ## Rollback
-1. Find the bad commit with `git log --oneline`.
-2. Run `git revert <commit>` and `git push`.
-3. The pipeline tests, scans and promotes the reverted code again.
+**On a cluster:** `kubectl rollout undo deployment/devops-app` returns to the previous version.
+
+**In GitHub Actions:** open an older successful run and re-run its `production` job. It redeploys the image saved by that run, for as long as GitHub keeps the file.
+
+![Rollback after a bad release](docs/rollback.png)
+
 
 ## Screenshots
 ### Running app
