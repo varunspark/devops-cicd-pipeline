@@ -48,3 +48,8 @@ The image import line is for a kind cluster named `learn`.
 
 ## Cleanup
 `kubectl delete -f k8s/app.yml`
+
+## Security gate in action
+A pull request using an old base image was blocked by Trivy before it could be merged or deployed.
+
+![Trivy blocking a vulnerable image](docs/trivy-failed.png)
