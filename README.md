@@ -30,7 +30,7 @@ A pull request using an old base image was blocked by Trivy before it could be m
 ## Rollback
 **On a cluster:** `kubectl rollout undo deployment/devops-app` returns to the previous version.
 
-**In GitHub Actions:** open an older successful run and re-run its `production` job. It redeploys the image saved by that run, for as long as GitHub keeps the file.
+**In GitHub Actions:** open an older successful run and re-run its `production` job. It redeploys the image saved by that run, within 30 days of that run.
 
 ![Rollback after a bad release](docs/rollback.png)
 
