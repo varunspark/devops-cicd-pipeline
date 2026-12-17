@@ -2,54 +2,46 @@
 
 ![CI](https://github.com/varunspark/devops-cicd-pipeline/actions/workflows/ci.yml/badge.svg)
 
-A small Node.js app with automated testing, a container build and a security scan, running on a local Kubernetes cluster.
+A multi-stage pipeline that tests, scans and builds a Node.js app, pushes the image to Amazon ECR and promotes it through dev, staging and production.
 
-## Architecture
+## Pipeline
 ```mermaid
 flowchart LR
-    A[Code push] --> B[GitHub Actions]
-    B --> C[Test]
-    C --> D[Docker build]
-    D --> E[Trivy scan]
-    A -. manual deploy .-> F[Local Kubernetes<br/>2 replicas]
+    A[Test] --> B[SonarQube] --> C[Image + Trivy + ECR] --> D[Dev] --> E[Staging] -->|manual approval| F[Production]
 ```
+![Pipeline stages](docs/stages.png)
 
-## Tools
-| Tool | Why I used it |
-|---|---|
-| Node.js | Small web app and built-in test runner |
-| Docker | Same environment everywhere |
-| GitHub Actions | Runs checks on every push |
-| Trivy | Fails the build on fixable HIGH/CRITICAL vulnerabilities |
-| Kubernetes (kind) | Keeps 2 copies of the app running |
+## Stages
+| Stage | Tool | What it blocks |
+|---|---|---|
+| Test | ESLint, Node test runner | Lint errors and failing tests |
+| SonarQube | SonarQube Cloud | Code that fails the quality gate |
+| Image | Docker, Trivy, ECR (OIDC) | Fixable HIGH/CRITICAL vulnerabilities |
+| Dev and Staging | kind | Deployments that fail the smoke test |
+| Production | GitHub Environments | Releases without approval |
 
-## Screenshots
-### Running app
-![App](docs/app.png)
-### Green pipeline
-![Pipeline](docs/pipeline.png)
-### Self-healing: a deleted pod is replaced
-![Self-healing](docs/self-healing.png)
-
-## Run it
-```bash
-npm test
-docker build -t devops-app:v1 .
-docker save devops-app:v1 | docker exec -i learn-control-plane ctr -n k8s.io images import -
-kubectl apply -f k8s/app.yml
-kubectl port-forward service/devops-app 8080:8080
-```
-The image import line is for a kind cluster named `learn`.
-
-## What I learned
-- Resolving a Git merge conflict
-- Loading a local image into a kind cluster
-- How Kubernetes restores the desired number of pods
-
-## Cleanup
-`kubectl delete -f k8s/app.yml`
+Dev, staging and production use temporary kind clusters inside GitHub Actions, not permanent servers.
 
 ## Security gate in action
 A pull request using an old base image was blocked by Trivy before it could be merged or deployed.
 
 ![Trivy blocking a vulnerable image](docs/trivy-failed.png)
+
+## Rollback
+1. Find the bad commit with `git log --oneline`.
+2. Run `git revert <commit>` and `git push`.
+3. The pipeline tests, scans and promotes the reverted code again.
+
+## Screenshots
+### Running app
+![App](docs/app.png)
+### Self-healing on a local cluster
+![Self-healing](docs/self-healing.png)
+
+## Run locally
+```bash
+npm ci
+npm test
+docker build -t devops-app .
+docker run --rm -p 3000:3000 devops-app
+```
