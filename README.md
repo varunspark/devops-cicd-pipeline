@@ -3,8 +3,8 @@
 A small web app that I am taking from my laptop to an automated pipeline.
 
 ## Progress
-- [x] Web app
-- [ ] Tests
+- [] Web app
+- [x] Tests
 - [ ] Docker
 - [ ] GitHub Actions
 - [ ] Security scan
