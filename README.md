@@ -9,7 +9,7 @@ A small web app that I am taking from my laptop to an automated pipeline.
 - [x] Tests
 - [x] Docker
 - [x] GitHub Actions
-- [ ] Security scan
+- [x] Security scan
 - [ ] Kubernetes
 
 ## Run it
