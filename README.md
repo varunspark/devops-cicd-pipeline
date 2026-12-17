@@ -10,7 +10,7 @@ A small web app that I am taking from my laptop to an automated pipeline.
 - [x] Docker
 - [x] GitHub Actions
 - [x] Security scan
-- [ ] Kubernetes
+- [x] Kubernetes
 
 ## Run it
 `node server.js`, then open http://localhost:3000
