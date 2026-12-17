@@ -1,18 +1,14 @@
 # DevOps CI/CD Pipeline 🚀
 
+![CI](https://github.com/varunspark/devops-cicd-pipeline/actions/workflows/ci.yml/badge.svg)
+
 A small web app that I am taking from my laptop to an automated pipeline.
 
 ## Progress
-<<<<<<< HEAD
-- [] Web app
-- [x] Tests
-- [ ] Docker
-=======
 - [x] Web app
-- [ ] Tests
+- [x] Tests
 - [x] Docker
->>>>>>> bcaca8c (Add Dockerfile)
-- [ ] GitHub Actions
+- [x] GitHub Actions
 - [ ] Security scan
 - [ ] Kubernetes
 
