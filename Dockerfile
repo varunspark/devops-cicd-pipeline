@@ -7,8 +7,7 @@ COPY eslint.config.js server.js server.test.js ./
 RUN npm run lint && npm test
 
 # Stage 2: the small image that actually runs
-FROM node:24-alpine
-RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+FROM node:18.0.0-alpine
 WORKDIR /app
 COPY --from=test /app/package.json /app/server.js ./
 USER node
