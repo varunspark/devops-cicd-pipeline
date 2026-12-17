@@ -1,0 +1,43 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      replicas:
+        required: true
+        type: number
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: image
+
+      - uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1.14.0
+        with:
+          cluster_name: ci
+
+      - name: Load image into the cluster
+        run: |
+          docker load -i image.tar
+          docker tag devops-app devops-app:v1
+          kind load docker-image devops-app:v1 --name ci
+
+      - name: Deploy
+        run: |
+          kubectl apply -f k8s/app.yml
+          kubectl scale deployment/devops-app --replicas=${{ inputs.replicas }}
+          kubectl rollout status deployment/devops-app --timeout=120s
+
+      - name: Smoke test
+        run: |
+          kubectl port-forward service/devops-app 8080:8080 &
+          curl -sf --retry 10 --retry-delay 2 --retry-connrefused http://localhost:8080 | grep "Hello"

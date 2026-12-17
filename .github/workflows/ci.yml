@@ -43,6 +43,15 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
 
+      - name: Save image
+        run: docker save devops-app -o image.tar
+
+      - name: Upload image
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: image
+          path: image.tar
+
       - name: Log in to AWS
         if: github.event_name == 'push'
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
@@ -62,3 +71,25 @@ jobs:
         run: |
           docker tag devops-app "$IMAGE"
           docker push "$IMAGE"
+
+  dev:
+    needs: build
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: dev
+      replicas: 1
+
+  staging:
+    needs: dev
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+      replicas: 2
+
+  production:
+    needs: staging
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      replicas: 3
